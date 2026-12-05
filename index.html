@@ -1630,13 +1630,22 @@
       try {
         const stored = localStorage.getItem('pvt_users_db');
         if (stored) {
-          const db = Object.assign({}, DEFAULT_USERS_DB, JSON.parse(stored));
-          if (db['totruong']) db['totruong'].fullName = 'Thiều Thị Thúy Thanh';
-          try { localStorage.setItem('pvt_users_db', JSON.stringify(db)); } catch(e) {}
-          return db;
+          const parsed = JSON.parse(stored);
+          if (parsed && typeof parsed === 'object') {
+            const db = Object.assign({}, parsed);
+            if (!db['totruong']) {
+              db['totruong'] = Object.assign({}, DEFAULT_USERS_DB['totruong']);
+            } else {
+              db['totruong'].fullName = 'Thiều Thị Thúy Thanh';
+            }
+            try { localStorage.setItem('pvt_users_db', JSON.stringify(db)); } catch(e) {}
+            return db;
+          }
         }
       } catch (e) {}
-      return Object.assign({}, DEFAULT_USERS_DB);
+      const initDb = Object.assign({}, DEFAULT_USERS_DB);
+      try { localStorage.setItem('pvt_users_db', JSON.stringify(initDb)); } catch(e) {}
+      return initDb;
     })();
 
     // Tự động gợi ý username khi gõ họ tên giáo viên (bỏ dấu tiếng Việt, lấy tên cuối)
@@ -1698,7 +1707,9 @@
       };
 
       // Lưu bộ nhớ trình duyệt
+      const nowTs = Date.now();
       localStorage.setItem('pvt_users_db', JSON.stringify(USERS_DB));
+      localStorage.setItem('pvt_users_db_updated_at', String(nowTs));
 
       // Đồng bộ ngay lên đám mây qua ntfy.sh để điện thoại của GV đăng nhập được ngay
       try {
@@ -1706,7 +1717,8 @@
           method: 'POST',
           body: JSON.stringify({
             type: 'SYNC_USERS_DB',
-            payload: USERS_DB
+            payload: USERS_DB,
+            updatedAt: nowTs
           }),
           headers: { 'Title': `Cap nhat tai khoan: ${fullName}` }
         }).catch(() => {});
@@ -1719,6 +1731,7 @@
       passInput.value = '123';
 
       renderUserAccountsUI();
+      if (typeof renderPart5Dashboard === 'function') { try { renderPart5Dashboard(); } catch(e) {} }
       alert(`✓ ĐÃ TẠO TÀI KHOẢN THÀNH CÔNG!\n\n• Họ và tên: ${fullName}\n• Tên đăng nhập: ${username}\n• Mật khẩu: ${password}\n\nTài khoản đã được cập nhật vào hệ thống. Giáo viên có thể đăng nhập ngay lập tức!`);
     }
 
@@ -1732,19 +1745,25 @@
       if (!u) return;
 
       if (confirm(`Thầy/Cô có chắc chắn muốn xóa tài khoản "${username}" (${u.fullName}) khỏi hệ thống?`)) {
+        const deletedFullName = u.fullName;
         delete USERS_DB[username];
+        const nowTs = Date.now();
         localStorage.setItem('pvt_users_db', JSON.stringify(USERS_DB));
+        localStorage.setItem('pvt_users_db_updated_at', String(nowTs));
         try {
           fetch(`https://ntfy.sh/${CLOUD_SYNC_TOPIC}`, {
             method: 'POST',
             body: JSON.stringify({
               type: 'SYNC_USERS_DB',
-              payload: USERS_DB
+              payload: USERS_DB,
+              updatedAt: nowTs
             }),
             headers: { 'Title': `Xoa tai khoan: ${username}` }
           }).catch(() => {});
         } catch (e) {}
         renderUserAccountsUI();
+        if (typeof renderPart5Dashboard === 'function') { try { renderPart5Dashboard(); } catch(e) {} }
+        alert(`✓ Đã xóa tài khoản "${username}" (${deletedFullName}) khỏi hệ thống thành công!`);
       }
     }
 
@@ -1783,7 +1802,7 @@
             
             <div class="flex items-center gap-1 shrink-0 ml-2">
               ${!isAdmin ? `
-                <button type="button" onclick="p3DeleteTeacher('${u.username}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-white border border-transparent hover:border-rose-200 transition" title="Xóa tài khoản này">
+                <button type="button" onclick="p3DeleteTeacher('${String(u.username).replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-white border border-transparent hover:border-rose-200 transition cursor-pointer" title="Xóa tài khoản này">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               ` : `
@@ -1982,9 +2001,16 @@
       try {
         const stored = localStorage.getItem('pvt_users_db');
         if (stored) {
-          USERS_DB = Object.assign({}, DEFAULT_USERS_DB, USERS_DB, JSON.parse(stored));
+          const parsed = JSON.parse(stored);
+          if (parsed && typeof parsed === 'object') {
+            USERS_DB = Object.assign({}, parsed);
+          }
         }
-        if (USERS_DB['totruong']) USERS_DB['totruong'].fullName = 'Thiều Thị Thúy Thanh';
+        if (!USERS_DB['totruong']) {
+          USERS_DB['totruong'] = Object.assign({}, DEFAULT_USERS_DB['totruong']);
+        } else {
+          USERS_DB['totruong'].fullName = 'Thiều Thị Thúy Thanh';
+        }
       } catch (e) {}
 
       const key = u.toLowerCase();
@@ -3212,9 +3238,16 @@ ${kbData.concept.quote}
                   mergeObservationIntoState(data.payload);
                   updated = true;
                 } else if (data.type === 'SYNC_USERS_DB' && data.payload) {
-                  USERS_DB = Object.assign({}, DEFAULT_USERS_DB, USERS_DB, data.payload);
-                  localStorage.setItem('pvt_users_db', JSON.stringify(USERS_DB));
-                  usersUpdated = true;
+                  const msgTime = data.updatedAt || (msg.time ? msg.time * 1000 : 0);
+                  const localTime = Number(localStorage.getItem('pvt_users_db_updated_at') || 0);
+                  if (msgTime >= localTime) {
+                    USERS_DB = Object.assign({}, data.payload);
+                    if (!USERS_DB['totruong']) USERS_DB['totruong'] = Object.assign({}, DEFAULT_USERS_DB['totruong']);
+                    else USERS_DB['totruong'].fullName = 'Thiều Thị Thúy Thanh';
+                    localStorage.setItem('pvt_users_db', JSON.stringify(USERS_DB));
+                    if (msgTime > 0) localStorage.setItem('pvt_users_db_updated_at', String(msgTime));
+                    usersUpdated = true;
+                  }
                 } else if (data.type === 'SYNC_SESSIONS' && Array.isArray(data.payload)) {
                   appData.sessions = data.payload;
                   localStorage.setItem('pvt_master_data', JSON.stringify(appData));
@@ -3252,9 +3285,17 @@ ${kbData.concept.quote}
                 renderPart1UI();
                 renderPart3UI();
               } else if (data.type === 'SYNC_USERS_DB' && data.payload) {
-                USERS_DB = Object.assign({}, DEFAULT_USERS_DB, USERS_DB, data.payload);
-                localStorage.setItem('pvt_users_db', JSON.stringify(USERS_DB));
-                renderUserAccountsUI();
+                const msgTime = data.updatedAt || (msg.time ? msg.time * 1000 : 0);
+                const localTime = Number(localStorage.getItem('pvt_users_db_updated_at') || 0);
+                if (msgTime >= localTime) {
+                  USERS_DB = Object.assign({}, data.payload);
+                  if (!USERS_DB['totruong']) USERS_DB['totruong'] = Object.assign({}, DEFAULT_USERS_DB['totruong']);
+                  else USERS_DB['totruong'].fullName = 'Thiều Thị Thúy Thanh';
+                  localStorage.setItem('pvt_users_db', JSON.stringify(USERS_DB));
+                  if (msgTime > 0) localStorage.setItem('pvt_users_db_updated_at', String(msgTime));
+                  renderUserAccountsUI();
+                  if (typeof renderPart5Dashboard === 'function') { try { renderPart5Dashboard(); } catch(e) {} }
+                }
               } else if (data.type === 'SYNC_SESSIONS' && Array.isArray(data.payload)) {
                 appData.sessions = data.payload;
                 localStorage.setItem('pvt_master_data', JSON.stringify(appData));
