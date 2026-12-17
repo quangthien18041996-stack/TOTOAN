@@ -963,7 +963,7 @@
               <p class="text-[11px] italic text-slate-500">(Ký số / Ký tên)</p>
             </div>
             <div class="mt-16">
-              <p class="font-semibold text-slate-900" id="p3-sig-leader-name">Trần Thanh Quang</p>
+              <p class="font-semibold text-slate-900" id="p3-sig-leader-name">Trần Thanh Quàn</p>
             </div>
           </div>
         </div>
@@ -1263,7 +1263,7 @@
       <div>
         <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Chọn nhanh tên giáo viên trong tổ:</label>
         <div class="grid grid-cols-2 gap-1.5 text-xs" id="modal-quick-names">
-          <button type="button" onclick="modalPickName('Thầy Trần Thanh Quang')" class="p-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-left transition">👑 Thầy Trần Thanh Quang (Tổ trưởng)</button>
+          <button type="button" onclick="modalPickName('Thầy Trần Thanh Quàn')" class="p-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-left transition">👑 Thầy Trần Thanh Quàn (Tổ trưởng)</button>
           <button type="button" onclick="modalPickName('Cô Thiều Thị Thúy Thanh')" class="p-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-left transition">👑 Cô Thiều Thị Thúy Thanh (Tổ phó)</button>
           <button type="button" onclick="modalPickName('Cô Nguyễn Thị Lan')" class="p-2 rounded-lg border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-slate-700 font-medium text-left transition">👤 Cô Nguyễn Thị Lan</button>
           <button type="button" onclick="modalPickName('Thầy Trần Minh Tuấn')" class="p-2 rounded-lg border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-slate-700 font-medium text-left transition">👤 Thầy Trần Minh Tuấn</button>
@@ -1601,7 +1601,7 @@
     const DEFAULT_USERS_DB = {
       'totruong': {
         username: 'totruong',
-        fullName: 'Trần Thanh Quang',
+        fullName: 'Trần Thanh Quàn',
         role: 'ADMIN',
         roleLabel: 'Tổ Trưởng',
         password: '123'
@@ -1648,7 +1648,7 @@
       if (!db['totruong']) {
         db['totruong'] = Object.assign({}, DEFAULT_USERS_DB['totruong']);
       } else {
-        db['totruong'].fullName = 'Trần Thanh Quang';
+        db['totruong'].fullName = 'Trần Thanh Quàn';
         db['totruong'].role = 'ADMIN';
         db['totruong'].roleLabel = 'Tổ Trưởng';
       }
@@ -1853,7 +1853,7 @@
       if (savedUser) {
         currentUser = JSON.parse(savedUser);
         if (currentUser && currentUser.username === 'totruong') {
-          currentUser.fullName = 'Trần Thanh Quang';
+          currentUser.fullName = 'Trần Thanh Quàn';
           currentUser.roleLabel = 'Tổ Trưởng';
         } else if (currentUser && currentUser.username === 'topho') {
           currentUser.fullName = 'Thiều Thị Thúy Thanh';
@@ -1909,7 +1909,7 @@
       if (btnHeaderAi) btnHeaderAi.classList.remove('hidden');
 
       if (user.username === 'totruong') {
-        user.fullName = 'Trần Thanh Quang';
+        user.fullName = 'Trần Thanh Quàn';
         user.roleLabel = 'Tổ Trưởng';
         try { localStorage.setItem('pvt_logged_user', JSON.stringify(user)); } catch(e) {}
       } else if (user.username === 'topho') {
@@ -5018,7 +5018,7 @@ ${kbData.concept.quote}
           sigLeaderName.innerText = 'Thiều Thị Thúy Thanh';
         } else {
           sigLeaderTitle.innerText = 'Tổ trưởng chuyên môn';
-          sigLeaderName.innerText = 'Trần Thanh Quang';
+          sigLeaderName.innerText = 'Trần Thanh Quàn';
         }
       }
       renderSessionsDropdowns();
@@ -5117,7 +5117,7 @@ ${kbData.concept.quote}
       
       const evalLabel = currentUser && currentUser.role === 'ADMIN'
         ? `${currentUser.roleLabel || 'Tổ Trưởng'}: ${currentUser.fullName}`
-        : "Tổ Trưởng: Trần Thanh Quang";
+        : "Tổ Trưởng: Trần Thanh Quàn";
 
       appData.meetingMinutes = appData.meetingMinutes || {};
       appData.meetingMinutes[s.id] = {
@@ -5254,7 +5254,7 @@ ${kbData.concept.quote}
                 <p style="margin: 0; font-style: italic; font-size: 11pt;">${formatSessionDate(s.teachingTime, isBlankSession)}</p>
                 <b style="text-transform: uppercase;">${(currentUser && currentUser.username === 'topho') ? 'Tổ phó chuyên môn' : 'Tổ trưởng chuyên môn'}</b><br>
                 <i style="font-size: 10pt; color: #555;">(Ký số / Ký tên)</i><br><br><br><br>
-                <b>${(currentUser && currentUser.username === 'topho') ? 'Thiều Thị Thúy Thanh' : 'Trần Thanh Quang'}</b>
+                <b>${(currentUser && currentUser.username === 'topho') ? 'Thiều Thị Thúy Thanh' : 'Trần Thanh Quàn'}</b>
               </td>
             </tr>
           </table>
@@ -5871,7 +5871,7 @@ ${kbData.concept.quote}
                 <p style="margin: 0; font-style: italic; font-size: 11pt;">${formatSessionDate(s.teachingTime, false)}</p>
                 <b style="text-transform: uppercase; font-size: 11pt;">TỔ TRƯỞNG CHUYÊN MÔN</b><br>
                 <i style="font-size: 10pt; color: #555;">(Ký số / Ký tên)</i><br><br><br><br>
-                <b style="font-size: 11pt;">Trần Thanh Quang</b>
+                <b style="font-size: 11pt;">Trần Thanh Quàn</b>
               </td>
             </tr>
           </table>
@@ -6121,7 +6121,7 @@ ${kbData.concept.quote}
                 <p style="margin: 0; font-style: italic; font-size: 11pt;">TP. Hồ Chí Minh, ngày 17 tháng 11 năm 2026</p>
                 <b style="text-transform: uppercase; font-size: 11pt;">TỔ TRƯỞNG CHUYÊN MÔN</b><br>
                 <i style="font-size: 10pt; color: #555;">(Ký số / Ký tên)</i><br><br><br><br>
-                <b style="font-size: 11pt;">Trần Thanh Quang</b>
+                <b style="font-size: 11pt;">Trần Thanh Quàn</b>
               </td>
             </tr>
           </table>
@@ -6329,7 +6329,7 @@ ${kbData.concept.quote}
               <p style="margin: 0; font-style: italic; font-size: 11pt;">TP. Hồ Chí Minh, ngày 17 tháng 11 năm 2026</p>
               <b style="text-transform: uppercase;">TỔ TRƯỞNG CHUYÊN MÔN</b><br>
               <i style="font-size: 10pt; color: #555;">(Ký số / Ký tên)</i><br><br><br><br>
-              <b>Trần Thanh Quang</b>
+              <b>Trần Thanh Quàn</b>
             </td>
           </tr>
         </table>
