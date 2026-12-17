@@ -926,12 +926,99 @@
           </tbody>
         </table>
 
-        <!-- General Comments Textarea (Chỉ hiển thị trong phiếu của Tổ trưởng) -->
-        <div class="space-y-1.5 pt-2 mb-4">
-          <label class="block font-bold text-xs md:text-sm text-slate-900 uppercase">
-            NHẬN XÉT CHUNG:
-          </label>
-          <textarea id="p3-general-comment-text" oninput="autoExpandTextarea(this); p3SaveConclusion()" onchange="p3SaveConclusion()" style="overflow: hidden; resize: none; min-height: 80px;" class="auto-expand-textarea screen-only-input w-full text-xs md:text-sm p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none leading-relaxed" placeholder="Nhập nhận xét chung về tiết dạy..."></textarea>
+        <!-- General Comments Textarea (Chỉ hiển thị trong phiếu của Tổ trưởng / Tổ phó) -->
+        <div class="space-y-2 pt-2 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block font-bold text-xs md:text-sm text-slate-900 uppercase">
+              NHẬN XÉT CHUNG:
+            </label>
+            <button type="button" onclick="p3ClearGeneralCommentChecks()" class="no-print font-sans text-[11px] font-semibold text-slate-500 hover:text-rose-600 px-2 py-0.5 rounded-md hover:bg-rose-50 border border-slate-200 transition cursor-pointer">
+              Bỏ chọn tất cả
+            </button>
+          </div>
+
+          <!-- Bảng tích chọn tiêu chí tự động điền Nhận xét chung (Chỉ hiện trên màn hình, ẩn khi in) -->
+          <div id="p3-general-checklist" class="no-print font-sans bg-indigo-50/50 border border-indigo-200/80 rounded-xl p-3 space-y-2.5 text-xs">
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-indigo-800">
+              <i data-lucide="check-square" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Tích chọn nhanh tiêu chí để tự động điền vào ô Nhận xét chung (có thể chỉnh sửa thêm sau khi chọn):</span>
+            </div>
+
+            <!-- Nhóm 1: Ưu điểm -->
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide">✅ Ưu điểm nổi bật</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-indigo-600 rounded" data-group="strength" value="gc-u1" data-text="Kế hoạch bài dạy chuẩn bị chu đáo, mục tiêu rõ ràng, bám sát chương trình GDPT 2018 và SGK Kết Nối Tri Thức." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">KHBD chuẩn bị chu đáo, mục tiêu rõ ràng, bám sát SGK KNTT</span>
+                </label>
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-indigo-600 rounded" data-group="strength" value="gc-u2" data-text="Tổ chức hoạt động học linh hoạt, chuyển giao nhiệm vụ mạch lạc, học sinh hiểu rõ yêu cầu thực hiện." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">Chuyển giao nhiệm vụ mạch lạc, tổ chức hoạt động linh hoạt</span>
+                </label>
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-indigo-600 rounded" data-group="strength" value="gc-u3" data-text="Học sinh tích cực tham gia thảo luận nhóm, chủ động phát biểu, biết nhận xét và đánh giá lẫn nhau." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">Học sinh tích cực thảo luận nhóm, chủ động phát biểu và nhận xét</span>
+                </label>
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-indigo-600 rounded" data-group="strength" value="gc-u4" data-text="Giáo viên theo dõi sát tiến trình học tập, hỗ trợ kịp thời học sinh còn lúng túng, chốt kiến thức trọng tâm rõ ràng." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">GV theo dõi sát, hỗ trợ kịp thời HS lúng túng, chốt kiến thức rõ</span>
+                </label>
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-indigo-600 rounded" data-group="strength" value="gc-u5" data-text="Ứng dụng hiệu quả thiết bị dạy học, CNTT và học liệu trực quan giúp học sinh dễ tiếp thu kiến thức." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">Ứng dụng hiệu quả CNTT, thiết bị dạy học và học liệu trực quan</span>
+                </label>
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-indigo-600 rounded" data-group="strength" value="gc-u6" data-text="Phân bổ thời gian các hoạt động hợp lý, không khí lớp học sôi nổi, đạt tốt yêu cầu cần đạt của tiết dạy." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">Phân bổ thời gian hợp lý, lớp học sôi nổi, đạt tốt YCCĐ</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Nhóm 2: Điểm cần lưu ý / Rút kinh nghiệm -->
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-amber-800 uppercase tracking-wide">⚠️ Điểm cần lưu ý, rút kinh nghiệm</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-amber-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-amber-600 rounded" data-group="improve" value="gc-h1" data-text="Cần tăng cường thời gian cho học sinh tự suy nghĩ, thảo luận sâu hơn trước khi giáo viên gợi ý chốt kiến thức." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">Tăng thời gian cho HS tự suy nghĩ, thảo luận sâu hơn</span>
+                </label>
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-amber-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-amber-600 rounded" data-group="improve" value="gc-h2" data-text="Cần quan tâm, hỗ trợ thêm cho nhóm học sinh tiếp thu còn chậm hoặc chưa chủ động tham gia hoạt động nhóm." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">Quan tâm, hỗ trợ thêm nhóm HS tiếp thu chậm / ít tham gia</span>
+                </label>
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-amber-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-amber-600 rounded" data-group="improve" value="gc-h3" data-text="Cần điều chỉnh phân bổ thời gian giữa các hoạt động hợp lý hơn để đảm bảo thời lượng cho phần luyện tập, vận dụng." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">Điều chỉnh phân bổ thời gian cân đối hơn cho luyện tập, vận dụng</span>
+                </label>
+                <label class="flex items-start gap-2 p-1.5 rounded-lg bg-white/90 border border-slate-200 hover:border-amber-400 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check mt-0.5 accent-amber-600 rounded" data-group="improve" value="gc-h4" data-text="Cần đa dạng hóa câu hỏi gợi mở và bài tập phân hóa để phát huy năng lực tư duy của học sinh khá giỏi." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] text-slate-700 leading-snug">Đa dạng hóa câu hỏi gợi mở, bài tập phân hóa cho HS khá giỏi</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Nhóm 3: Xếp loại chung -->
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-indigo-900 uppercase tracking-wide">🏆 Đánh giá / Xếp loại tiết dạy</div>
+              <div class="flex flex-wrap gap-2">
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-50 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check accent-emerald-600 rounded" data-group="rating" value="gc-xl-tot" data-text="Giờ dạy xếp loại Tốt – đảm bảo mục tiêu bài học, phát huy hiệu quả phẩm chất và năng lực học sinh." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] font-bold text-emerald-800">Loại Tốt</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-blue-300 hover:bg-blue-50 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check accent-blue-600 rounded" data-group="rating" value="gc-xl-kha" data-text="Giờ dạy xếp loại Khá – hoàn thành mục tiêu bài học, cần điều chỉnh thêm một vài chi tiết nhỏ." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] font-bold text-blue-800">Loại Khá</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-50 cursor-pointer transition">
+                  <input type="checkbox" class="p3-gc-check accent-amber-600 rounded" data-group="rating" value="gc-xl-dat" data-text="Giờ dạy Đạt yêu cầu – cần tiếp tục rút kinh nghiệm về phương pháp tổ chức hoạt động học." onchange="p3UpdateGeneralCommentFromChecks(this)">
+                  <span class="text-[11px] font-bold text-amber-800">Đạt yêu cầu</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <textarea id="p3-general-comment-text" oninput="autoExpandTextarea(this); p3SaveConclusion()" onchange="p3SaveConclusion()" style="overflow: hidden; resize: none; min-height: 80px;" class="auto-expand-textarea screen-only-input w-full text-xs md:text-sm p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none leading-relaxed" placeholder="Tích chọn các tiêu chí ở trên để hệ thống tự động điền, hoặc nhập/chỉnh sửa nhận xét chung tại đây..."></textarea>
           <div id="p3-general-comment-print" class="print-only-text text-xs md:text-sm leading-relaxed p-1 border-b border-dotted border-slate-400 whitespace-pre-wrap"></div>
         </div>
 
@@ -4978,14 +5065,24 @@ ${kbData.concept.quote}
       const generalCommentInput = document.getElementById('p3-general-comment-text');
       if (generalCommentInput) {
         let sessGeneralComment = "";
+        let sessGeneralChecks = [];
         if (!isBlankSession && appData.meetingMinutes && typeof appData.meetingMinutes === 'object') {
-          if (appData.meetingMinutes[s.id] && appData.meetingMinutes[s.id].generalComment) {
-            sessGeneralComment = appData.meetingMinutes[s.id].generalComment;
+          if (appData.meetingMinutes[s.id]) {
+            if (appData.meetingMinutes[s.id].generalComment) {
+              sessGeneralComment = appData.meetingMinutes[s.id].generalComment;
+            }
+            if (Array.isArray(appData.meetingMinutes[s.id].generalCommentChecks)) {
+              sessGeneralChecks = appData.meetingMinutes[s.id].generalCommentChecks;
+            }
           } else if (appData.meetingMinutes.generalComment && s.id === "TOAN8-T56-2025") {
             sessGeneralComment = appData.meetingMinutes.generalComment;
           }
         }
         generalCommentInput.value = sessGeneralComment;
+        autoExpandTextarea(generalCommentInput);
+        document.querySelectorAll('.p3-gc-check').forEach(cb => {
+          cb.checked = sessGeneralChecks.includes(cb.value);
+        });
         const gcPrintEl = document.getElementById('p3-general-comment-print');
         if (gcPrintEl) {
           gcPrintEl.innerText = sessGeneralComment || (isBlankSession ? '....................................................................................................................' : '');
@@ -5104,10 +5201,62 @@ ${kbData.concept.quote}
       }).join('');
     }
 
+    // Tự động tổng hợp nội dung Nhận xét chung từ các ô tích chọn của Tổ trưởng / Tổ phó
+    function p3UpdateGeneralCommentFromChecks(changedCheckbox) {
+      // Nhóm Xếp loại chỉ chọn 1 mức tại 1 thời điểm
+      if (changedCheckbox && changedCheckbox.dataset.group === 'rating' && changedCheckbox.checked) {
+        document.querySelectorAll('.p3-gc-check[data-group="rating"]').forEach(cb => {
+          if (cb !== changedCheckbox) cb.checked = false;
+        });
+      }
+
+      const strengths = [];
+      const improves = [];
+      const ratings = [];
+
+      document.querySelectorAll('.p3-gc-check:checked').forEach(cb => {
+        const txt = cb.dataset.text || '';
+        if (!txt) return;
+        if (cb.dataset.group === 'strength') strengths.push(txt);
+        else if (cb.dataset.group === 'improve') improves.push(txt);
+        else if (cb.dataset.group === 'rating') ratings.push(txt);
+      });
+
+      const sections = [];
+      if (strengths.length > 0) {
+        sections.push('- Ưu điểm:\n' + strengths.map(t => '  + ' + t).join('\n'));
+      }
+      if (improves.length > 0) {
+        sections.push('- Điểm cần lưu ý, rút kinh nghiệm:\n' + improves.map(t => '  + ' + t).join('\n'));
+      }
+      if (ratings.length > 0) {
+        sections.push('- Đánh giá chung: ' + ratings.join(' '));
+      }
+
+      const combinedText = sections.join('\n');
+      const generalCommentEl = document.getElementById('p3-general-comment-text');
+      if (generalCommentEl) {
+        generalCommentEl.value = combinedText;
+        autoExpandTextarea(generalCommentEl);
+      }
+      p3SaveConclusion();
+    }
+
+    function p3ClearGeneralCommentChecks() {
+      document.querySelectorAll('.p3-gc-check').forEach(cb => { cb.checked = false; });
+      const generalCommentEl = document.getElementById('p3-general-comment-text');
+      if (generalCommentEl) {
+        generalCommentEl.value = '';
+        autoExpandTextarea(generalCommentEl);
+      }
+      p3SaveConclusion();
+    }
+
     async function p3SaveConclusion() {
       const s = getCurrentSession();
       const generalCommentEl = document.getElementById('p3-general-comment-text');
       const generalComment = generalCommentEl ? generalCommentEl.value.trim() : '';
+      const generalCommentChecks = Array.from(document.querySelectorAll('.p3-gc-check:checked')).map(cb => cb.value);
       const gcPrintEl = document.getElementById('p3-general-comment-print');
       if (gcPrintEl) gcPrintEl.innerText = generalComment || '';
 
@@ -5122,6 +5271,7 @@ ${kbData.concept.quote}
       appData.meetingMinutes = appData.meetingMinutes || {};
       appData.meetingMinutes[s.id] = {
         generalComment: generalComment,
+        generalCommentChecks: generalCommentChecks,
         conclusion: conclusion,
         evaluatedBy: evalLabel,
         timestamp: new Date().toLocaleDateString('vi-VN')
@@ -5132,7 +5282,7 @@ ${kbData.concept.quote}
         await fetch('/api/save-conclusion', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId: s.id, generalComment: generalComment, conclusion: conclusion, evaluatedBy: evalLabel })
+          body: JSON.stringify({ sessionId: s.id, generalComment: generalComment, generalCommentChecks: generalCommentChecks, conclusion: conclusion, evaluatedBy: evalLabel })
         });
       } catch (e) {}
     }
