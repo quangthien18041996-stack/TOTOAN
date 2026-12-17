@@ -926,6 +926,15 @@
           </tbody>
         </table>
 
+        <!-- General Comments Textarea (Chỉ hiển thị trong phiếu của Tổ trưởng) -->
+        <div class="space-y-1.5 pt-2 mb-4">
+          <label class="block font-bold text-xs md:text-sm text-slate-900 uppercase">
+            NHẬN XÉT CHUNG:
+          </label>
+          <textarea id="p3-general-comment-text" oninput="autoExpandTextarea(this); p3SaveConclusion()" onchange="p3SaveConclusion()" style="overflow: hidden; resize: none; min-height: 80px;" class="auto-expand-textarea screen-only-input w-full text-xs md:text-sm p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none leading-relaxed" placeholder="Nhập nhận xét chung về tiết dạy..."></textarea>
+          <div id="p3-general-comment-print" class="print-only-text text-xs md:text-sm leading-relaxed p-1 border-b border-dotted border-slate-400 whitespace-pre-wrap"></div>
+        </div>
+
         <!-- Meeting Conclusion Textarea -->
         <div class="space-y-1.5 pt-2">
           <label class="block font-bold text-xs md:text-sm text-slate-900 uppercase">
@@ -3341,6 +3350,8 @@ ${kbData.concept.quote}
       }
       if (roleId === 'part3') {
         renderPart3UI();
+        const gcInp = document.getElementById('p3-general-comment-text');
+        if (gcInp) autoExpandTextarea(gcInp);
         const cInp = document.getElementById('p3-conclusion-text');
         if (cInp) autoExpandTextarea(cInp);
       }
@@ -4936,7 +4947,24 @@ ${kbData.concept.quote}
         }
       }
 
-      // Kết luận của Tổ chuyên môn cho từng tiết dạy riêng biệt
+      // Nhận xét chung & Kết luận của Tổ chuyên môn cho từng tiết dạy riêng biệt
+      const generalCommentInput = document.getElementById('p3-general-comment-text');
+      if (generalCommentInput) {
+        let sessGeneralComment = "";
+        if (!isBlankSession && appData.meetingMinutes && typeof appData.meetingMinutes === 'object') {
+          if (appData.meetingMinutes[s.id] && appData.meetingMinutes[s.id].generalComment) {
+            sessGeneralComment = appData.meetingMinutes[s.id].generalComment;
+          } else if (appData.meetingMinutes.generalComment && s.id === "TOAN8-T56-2025") {
+            sessGeneralComment = appData.meetingMinutes.generalComment;
+          }
+        }
+        generalCommentInput.value = sessGeneralComment;
+        const gcPrintEl = document.getElementById('p3-general-comment-print');
+        if (gcPrintEl) {
+          gcPrintEl.innerText = sessGeneralComment || (isBlankSession ? '....................................................................................................................' : '');
+        }
+      }
+
       const conclusionInput = document.getElementById('p3-conclusion-text');
       if (conclusionInput) {
         let sessConclusion = "";
@@ -5040,12 +5068,18 @@ ${kbData.concept.quote}
 
     async function p3SaveConclusion() {
       const s = getCurrentSession();
+      const generalCommentEl = document.getElementById('p3-general-comment-text');
+      const generalComment = generalCommentEl ? generalCommentEl.value.trim() : '';
+      const gcPrintEl = document.getElementById('p3-general-comment-print');
+      if (gcPrintEl) gcPrintEl.innerText = generalComment || '';
+
       const conclusion = document.getElementById('p3-conclusion-text').value.trim();
       const cPrintEl = document.getElementById('p3-conclusion-print');
       if (cPrintEl) cPrintEl.innerText = conclusion || '';
       
       appData.meetingMinutes = appData.meetingMinutes || {};
       appData.meetingMinutes[s.id] = {
+        generalComment: generalComment,
         conclusion: conclusion,
         evaluatedBy: "Tổ Trưởng: Thiều Thị Thúy Thanh",
         timestamp: new Date().toLocaleDateString('vi-VN')
@@ -5056,7 +5090,7 @@ ${kbData.concept.quote}
         await fetch('/api/save-conclusion', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId: s.id, conclusion: conclusion, evaluatedBy: "Tổ Trưởng: Thiều Thị Thúy Thanh" })
+          body: JSON.stringify({ sessionId: s.id, generalComment: generalComment, conclusion: conclusion, evaluatedBy: "Tổ Trưởng: Thiều Thị Thúy Thanh" })
         });
       } catch (e) {}
     }
@@ -5064,6 +5098,10 @@ ${kbData.concept.quote}
     // 2. Xuất PDF Tổ để ký số (Phần 3)
     function p3PrintMaster() {
       p3SaveConclusion();
+      const generalComment = (document.getElementById('p3-general-comment-text') && document.getElementById('p3-general-comment-text').value.trim()) || '';
+      const gcPrintEl = document.getElementById('p3-general-comment-print');
+      if (gcPrintEl) gcPrintEl.innerText = generalComment || '....................................................................................................................';
+
       const conclusion = (document.getElementById('p3-conclusion-text') && document.getElementById('p3-conclusion-text').value.trim()) || '';
       const cPrintEl = document.getElementById('p3-conclusion-print');
       if (cPrintEl) cPrintEl.innerText = conclusion || '....................................................................................................................';
@@ -5088,6 +5126,7 @@ ${kbData.concept.quote}
       const observersNames = obsList.length > 0
         ? obsList.map(o => o.observerName).filter(Boolean).join(', ')
         : '............................................................................................................................';
+      const generalComment = (document.getElementById('p3-general-comment-text') && document.getElementById('p3-general-comment-text').value) || '';
       const conclusion = document.getElementById('p3-conclusion-text').value;
 
       const activities = (s.activities && s.activities.length > 0) ? s.activities : [
@@ -5154,8 +5193,12 @@ ${kbData.concept.quote}
             <tbody>${rowsHtml}</tbody>
           </table>
           <div style="margin-top: 15px;">
+            <p><b>NHẬN XÉT CHUNG:</b></p>
+            <p style="font-style: italic; background-color: #f9f9f9; padding: 10px; border: 1px solid #ccc;">${generalComment ? generalComment.replace(/\n/g, '<br>') : '<br>................................................................................................................................................................................................................................................................................................................................................................................................'}</p>
+          </div>
+          <div style="margin-top: 15px;">
             <p><b>Ý KIẾN KẾT LUẬN & THỐNG NHẤT CỦA TỔ CHUYÊN MÔN:</b></p>
-            <p style="font-style: italic; background-color: #f9f9f9; padding: 10px; border: 1px solid #ccc;">${conclusion || '<br>................................................................................................................................................................................................................................................................................................................................................................................................'}</p>
+            <p style="font-style: italic; background-color: #f9f9f9; padding: 10px; border: 1px solid #ccc;">${conclusion ? conclusion.replace(/\n/g, '<br>') : '<br>................................................................................................................................................................................................................................................................................................................................................................................................'}</p>
           </div>
           <table style="border: none; width: 100%; margin-top: 30px;">
             <tr>
@@ -5663,6 +5706,13 @@ ${kbData.concept.quote}
         ? obsList.map(o => cleanPersonName(o.observerName)).join(', ') 
         : 'Chưa có giáo viên nộp phiếu dự giờ';
 
+      let generalCommentText = '';
+      if (appData.meetingMinutes && appData.meetingMinutes[s.id] && appData.meetingMinutes[s.id].generalComment) {
+        generalCommentText = appData.meetingMinutes[s.id].generalComment;
+      } else if (appData.meetingMinutes && appData.meetingMinutes.generalComment && s.id === "TOAN8-T56-2025") {
+        generalCommentText = appData.meetingMinutes.generalComment;
+      }
+
       let conclusionText = '';
       if (appData.meetingMinutes && appData.meetingMinutes[s.id] && appData.meetingMinutes[s.id].conclusion) {
         conclusionText = appData.meetingMinutes[s.id].conclusion;
@@ -5753,6 +5803,13 @@ ${kbData.concept.quote}
             </thead>
             <tbody>${masterRows}</tbody>
           </table>
+
+          <div style="margin-top: 10px; font-size: 11pt;">
+            <p><b>NHẬN XÉT CHUNG:</b></p>
+            <div style="font-style: italic; background-color: #f8fafc; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 4px; min-height: 35px; margin-top: 4px; white-space: pre-wrap;">
+              ${generalCommentText || '....................................................................................................................'}
+            </div>
+          </div>
 
           <div style="margin-top: 10px; font-size: 11pt;">
             <p><b>Ý KIẾN KẾT LUẬN & THỐNG NHẤT CỦA TỔ CHUYÊN MÔN:</b></p>
